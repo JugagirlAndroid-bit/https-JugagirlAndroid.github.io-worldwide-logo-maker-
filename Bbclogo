@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worldwide Logo Maker</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:Arial,Helvetica,sans-serif; background:#10131a; color:#f5f7fb; }
+  main { width:min(940px,94vw); margin:28px auto; }
+  h1 { font-size:clamp(25px,5vw,38px); margin:0 0 8px; }
+  p { color:#b9c1d0; line-height:1.45; }
+  .layout { display:grid; grid-template-columns: minmax(0,1.2fr) minmax(260px,.8fr); gap:20px; margin-top:22px; }
+  .panel { background:#1b202b; border:1px solid #303849; border-radius:16px; padding:18px; }
+  .preview { min-height:310px; display:flex; align-items:center; justify-content:center; background:#f3f4f6; border-radius:12px; padding:22px; }
+  #logo { display:flex; flex-direction:column; align-items:center; gap:13px; color:#111; }
+  #blocks { display:flex; gap:5px; }
+  .block { width:clamp(55px,10vw,92px); height:clamp(55px,10vw,92px); background:#111; color:white; display:flex; justify-content:center; align-items:center; font-weight:900; font-size:clamp(26px,5vw,48px); letter-spacing:-2px; }
+  #wordmark { font-weight:800; font-size:clamp(20px,4vw,36px); letter-spacing:-1.3px; }
+  label { display:block; font-size:14px; font-weight:700; margin:13px 0 6px; }
+  input, select { width:100%; padding:11px 12px; border-radius:9px; border:1px solid #465166; background:#111722; color:#fff; font-size:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  button { border:0; border-radius:10px; padding:12px 15px; font-size:15px; font-weight:700; cursor:pointer; }
+  .primary { background:#3978f6; color:white; width:100%; margin-top:17px; }
+  .secondary { background:#303849; color:white; width:100%; margin-top:9px; }
+  .hint { font-size:12px; color:#9da8ba; margin-top:13px; }
+  @media(max-width:700px){ .layout{grid-template-columns:1fr;} .preview{min-height:250px;} }
+</style>
+</head>
+<body>
+<main>
+  <h1>Worldwide Logo Maker</h1>
+  <p>Create your own retro international-media-inspired logo. Edit the letters, wordmark and colours, then export a PNG.</p>
+  <div class="layout">
+    <section class="panel">
+      <div class="preview">
+        <div id="logo">
+          <div id="blocks">
+            <div class="block">B</div><div class="block">B</div><div class="block">C</div>
+          </div>
+          <div id="wordmark">WORLDWIDE</div>
+        </div>
+      </div>
+      <p class="hint">Live preview · Your design is made locally in this browser.</p>
+    </section>
+    <section class="panel">
+      <label for="letters">Three block letters</label>
+      <input id="letters" maxlength="3" value="BBC" autocomplete="off">
+      <label for="word">Wordmark text</label>
+      <input id="word" maxlength="24" value="WORLDWIDE" autocomplete="off">
+      <div class="row">
+        <div><label for="blockColor">Block colour</label><input id="blockColor" type="color" value="#111111"></div>
+        <div><label for="textColor">Letter colour</label><input id="textColor" type="color" value="#ffffff"></div>
+      </div>
+      <div class="row">
+        <div><label for="background">Background</label><input id="background" type="color" value="#f3f4f6"></div>
+        <div><label for="wordColor">Wordmark colour</label><input id="wordColor" type="color" value="#111111"></div>
+      </div>
+      <label for="font">Style</label>
+      <select id="font">
+        <option value="Arial, Helvetica, sans-serif">Bold modern</option>
+        <option value="Georgia, serif">Classic serif</option>
+        <option value="Impact, sans-serif">Retro bold</option>
+        <option value="Verdana, sans-serif">Clean rounded</option>
+      </select>
+      <button class="primary" id="download">Download PNG</button>
+      <button class="secondary" id="reset">Reset design</button>
+      <p class="hint">Tip: try letters like XOM or NE0 and a wordmark such as xOmNomer MEDIA.</p>
+    </section>
+  </div>
+  <p class="hint">Unofficial fan-made logo editor. It is not affiliated with or endorsed by BBC Studios or BBC Worldwide.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const blocks = [...document.querySelectorAll('.block')];
+function update(){
+  const chars = ($('letters').value.toUpperCase() || '   ').padEnd(3,' ').slice(0,3);
+  blocks.forEach((b,i)=>{ b.textContent=chars[i]; b.style.background=$('blockColor').value; b.style.color=$('textColor').value; });
+  $('wordmark').textContent=$('word').value.toUpperCase();
+  $('wordmark').style.color=$('wordColor').value;
+  $('logo').style.fontFamily=$('font').value;
+  $('preview');
+  document.querySelector('.preview').style.background=$('background').value;
+}
+['letters','word','blockColor','textColor','background','wordColor','font'].forEach(id=>$(id).addEventListener('input',update));
+$('reset').addEventListener('click',()=>{
+  $('letters').value='BBC'; $('word').value='WORLDWIDE';
+  $('blockColor').value='#111111'; $('textColor').value='#ffffff';
+  $('background').value='#f3f4f6'; $('wordColor').value='#111111';
+  $('font').selectedIndex=0; update();
+});
+$('download').addEventListener('click',()=>{
+  const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
+  canvas.width=1200; canvas.height=650;
+  ctx.fillStyle=$('background').value; ctx.fillRect(0,0,canvas.width,canvas.height);
+  const chars=($('letters').value.toUpperCase()||'   ').padEnd(3,' ').slice(0,3);
+  const size=170, gap=10, total=size*3+gap*2, x=(canvas.width-total)/2, y=145;
+  ctx.font='900 112px Arial, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  chars.split('').forEach((ch,i)=>{
+    const bx=x+i*(size+gap); ctx.fillStyle=$('blockColor').value; ctx.fillRect(bx,y,size,size);
+    ctx.fillStyle=$('textColor').value; ctx.fillText(ch,bx+size/2,y+size/2+3);
+  });
+  ctx.fillStyle=$('wordColor').value; ctx.font=`800 78px ${$('font').value}`;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText($('word').value.toUpperCase(),600,390,1080);
+  const a=document.createElement('a'); a.download='worldwide-logo.png'; a.href=canvas.toDataURL('image/png'); a.click();
+});
+update();
+</script>
+</body>
+</html>
